@@ -13,22 +13,26 @@ public class StudentWebServer {
 
     public static void main(String[] args) throws Exception {
 
+        int port = Integer.parseInt(
+            System.getenv().getOrDefault("PORT", "8080")
+        );
+
         HttpServer server = HttpServer.create(
-                new InetSocketAddress(8080), 0);
+            new InetSocketAddress("0.0.0.0", port), 0
+        );
 
         server.createContext("/api/students",
-                StudentWebServer::handleStudents);
+            StudentWebServer::handleStudents);
 
         server.createContext("/",
-                StudentWebServer::handleWebsite);
+            StudentWebServer::handleWebsite);
 
         server.start();
 
         System.out.println("Website server started!");
-        System.out.println("Open: http://localhost:8080");
+        System.out.println("Port: " + port);
     }
 
-    // Handle student API requests
     static void handleStudents(HttpExchange exchange)
             throws IOException {
 
@@ -44,16 +48,15 @@ public class StudentWebServer {
 
                 for (Student s : manager.students) {
 
-                    if (!first)
-                        json.append(",");
+                    if (!first) json.append(",");
                     first = false;
 
                     json.append("{")
-                            .append("\"id\":").append(s.id).append(",")
-                            .append("\"name\":\"").append(escape(s.name)).append("\",")
-                            .append("\"age\":").append(s.age).append(",")
-                            .append("\"course\":\"").append(escape(s.course)).append("\"")
-                            .append("}");
+                        .append("\"id\":").append(s.id).append(",")
+                        .append("\"name\":\"").append(escape(s.name)).append("\",")
+                        .append("\"age\":").append(s.age).append(",")
+                        .append("\"course\":\"").append(escape(s.course)).append("\"")
+                        .append("}");
                 }
 
                 json.append("]");
@@ -87,14 +90,15 @@ public class StudentWebServer {
                 manager.addStudent(student);
 
                 send(exchange, 201,
-                        "{\"message\":\"Student added successfully!\"}");
+                    "{\"message\":\"Student added successfully!\"}");
                 return;
             }
 
             if (path.startsWith("/api/students/")) {
 
                 String idText = path.substring(
-                        "/api/students/".length());
+                    "/api/students/".length()
+                );
 
                 int id = Integer.parseInt(idText);
 
@@ -130,7 +134,7 @@ public class StudentWebServer {
                     manager.updateStudent(id, name, age, course);
 
                     send(exchange, 200,
-                            "{\"message\":\"Student updated successfully!\"}");
+                        "{\"message\":\"Student updated successfully!\"}");
                     return;
                 }
 
@@ -139,7 +143,7 @@ public class StudentWebServer {
                     manager.deleteStudent(id);
 
                     send(exchange, 200,
-                            "{\"message\":\"Student deleted successfully!\"}");
+                        "{\"message\":\"Student deleted successfully!\"}");
                     return;
                 }
             }
@@ -152,7 +156,6 @@ public class StudentWebServer {
         }
     }
 
-    // Serve HTML, CSS and JavaScript files
     static void handleWebsite(HttpExchange exchange)
             throws IOException {
 
@@ -188,8 +191,7 @@ public class StudentWebServer {
                 type = "application/javascript; charset=UTF-8";
             }
 
-            exchange.getResponseHeaders().set(
-                    "Content-Type", type);
+            exchange.getResponseHeaders().set("Content-Type", type);
 
             byte[] data = Files.readAllBytes(file);
 
@@ -204,21 +206,21 @@ public class StudentWebServer {
         }
     }
 
-    // Read request body
     static String readBody(HttpExchange exchange)
             throws IOException {
 
         return new String(
-                exchange.getRequestBody().readAllBytes(),
-                StandardCharsets.UTF_8);
+            exchange.getRequestBody().readAllBytes(),
+            StandardCharsets.UTF_8
+        );
     }
 
-    // Extract a string from JSON
     static String getString(String json, String key) {
 
         Pattern pattern = Pattern.compile(
-                "\"" + Pattern.quote(key) +
-                        "\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+            "\"" + Pattern.quote(key) +
+            "\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\""
+        );
 
         Matcher matcher = pattern.matcher(json);
 
@@ -229,12 +231,12 @@ public class StudentWebServer {
         return unescape(matcher.group(1));
     }
 
-    // Extract a number from JSON
     static int getNumber(String json, String key) {
 
         Pattern pattern = Pattern.compile(
-                "\"" + Pattern.quote(key) +
-                        "\"\\s*:\\s*(-?\\d+)");
+            "\"" + Pattern.quote(key) +
+            "\"\\s*:\\s*(-?\\d+)"
+        );
 
         Matcher matcher = pattern.matcher(json);
 
@@ -245,7 +247,6 @@ public class StudentWebServer {
         return Integer.parseInt(matcher.group(1));
     }
 
-    // Decode JSON string escapes
     static String unescape(String value) {
 
         StringBuilder result = new StringBuilder();
@@ -266,37 +267,24 @@ public class StudentWebServer {
             char next = value.charAt(i);
 
             switch (next) {
-                case '"':
-                    result.append('"');
-                    break;
-                case '\\':
-                    result.append('\\');
-                    break;
-                case '/':
-                    result.append('/');
-                    break;
-                case 'b':
-                    result.append('\b');
-                    break;
-                case 'f':
-                    result.append('\f');
-                    break;
-                case 'n':
-                    result.append('\n');
-                    break;
-                case 'r':
-                    result.append('\r');
-                    break;
-                case 't':
-                    result.append('\t');
-                    break;
+                case '"': result.append('"'); break;
+                case '\\': result.append('\\'); break;
+                case '/': result.append('/'); break;
+                case 'b': result.append('\b'); break;
+                case 'f': result.append('\f'); break;
+                case 'n': result.append('\n'); break;
+                case 'r': result.append('\r'); break;
+                case 't': result.append('\t'); break;
 
                 case 'u':
                     if (i + 4 >= value.length()) {
                         throw new IllegalArgumentException("Invalid Unicode escape");
                     }
+
                     result.append((char) Integer.parseInt(
-                            value.substring(i + 1, i + 5), 16));
+                        value.substring(i + 1, i + 5), 16
+                    ));
+
                     i += 4;
                     break;
 
@@ -308,25 +296,24 @@ public class StudentWebServer {
         return result.toString();
     }
 
-    // Escape text for JSON
     static String escape(String value) {
 
         return value
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t");
     }
 
-    // Send response
     static void send(HttpExchange exchange, int status, String response)
             throws IOException {
 
         byte[] data = response.getBytes(StandardCharsets.UTF_8);
 
         exchange.getResponseHeaders().set(
-                "Content-Type", "application/json; charset=UTF-8");
+            "Content-Type", "application/json; charset=UTF-8"
+        );
 
         exchange.sendResponseHeaders(status, data.length);
 
@@ -339,6 +326,6 @@ public class StudentWebServer {
             throws IOException {
 
         send(exchange, status,
-                "{\"message\":\"" + escape(message) + "\"}");
+            "{\"message\":\"" + escape(message) + "\"}");
     }
 }
