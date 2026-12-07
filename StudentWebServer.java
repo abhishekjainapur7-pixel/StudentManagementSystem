@@ -166,7 +166,8 @@ public class StudentWebServer {
 
         try {
 
-            Path root = Paths.get("web").toAbsolutePath().normalize();
+            // Updated: Website files are in the main project folder.
+            Path root = Paths.get(".").toAbsolutePath().normalize();
 
             String requested = exchange.getRequestURI().getPath();
 
