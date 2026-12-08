@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentHub | Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <h2>StudentHub</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#addStudent" class="nav-link">Add Student</a>
+            <a href="#records" class="nav-link">Student Records</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Student Management System</p>
+            <small>Admin Panel</small>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage your student information easily.</p>
+            </div>
+            <div class="admin-profile">
+                <div class="profile-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <h2>Welcome to StudentHub!</h2>
+                <p>Manage, organize and track student records in one place.</p>
+            </div>
+            <a href="#addStudent" class="primary-link">+ Add Student</a>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h2 id="totalStudents">0</h2>
+                <span>Registered students</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Courses</p>
+                <h2 id="courseCount">0</h2>
+                <span>Different courses</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Age</p>
+                <h2 id="averageAge">0</h2>
+                <span>Student age average</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Displayed Records</p>
+                <h2 id="recordsCount">0</h2>
+                <span>Records in current view</span>
+            </div>
+        </section>
+
+        <section class="content-card" id="addStudent">
+            <div class="section-heading">
+                <div>
+                    <h2>Add New Student</h2>
+                    <p>Enter the student details below.</p>
+                </div>
+            </div>
+
+            <form id="studentForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input type="number" id="studentId"
+                               placeholder="Enter student ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentName">Student Name</label>
+                        <input type="text" id="studentName"
+                               placeholder="Enter full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentAge">Age</label>
+                        <input type="number" id="studentAge"
+                               placeholder="Enter age" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentCourse">Course</label>
+                        <input type="text" id="studentCourse"
+                               placeholder="Example: CSE AIML" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" id="submitStudentBtn">
+                    Add Student
+                </button>
+            </form>
+        </section>
+
+        <section class="content-card" id="records">
+            <div class="section-heading records-heading">
+                <div>
+                    <h2>Student Records</h2>
+                    <p>View, search, sort and manage student information.</p>
+                </div>
+
+                <button type="button" id="exportCsvBtn" class="secondary-btn">
+                    Export CSV
+                </button>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="searchInput"
+                       placeholder="Search by ID, name or course...">
+
+                <select id="courseFilter">
+                    <option value="all">All Courses</option>
+                </select>
+
+                <select id="sortSelect">
+                    <option value="default">Sort: Default</option>
+                    <option value="idAsc">ID: Low to High</option>
+                    <option value="idDesc">ID: High to Low</option>
+                    <option value="nameAsc">Name: A to Z</option>
+                    <option value="nameDesc">Name: Z to A</option>
+                    <option value="ageAsc">Age: Low to High</option>
+                    <option value="ageDesc">Age: High to Low</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Course</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentList">
+                        <tr>
+                            <td colspan="5">Loading student records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <p>StudentHub © 2026 | Student Management System</p>
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
